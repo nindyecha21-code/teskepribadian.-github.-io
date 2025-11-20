@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tes Kepribadian</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function PersonalityTest() {
+      const QUESTIONS = [
+        { id: 1, text: "Saya menikmati bertemu orang baru dan ngobrol panjang.", axis: "S" },
+        { id: 2, text: "Saya biasanya membuat rencana sebelum bertindak.", axis: "P" },
+        { id: 3, text: "Saya suka bekerja pada ide-ide kreatif atau seni.", axis: "C" },
+        { id: 4, text: "Saya mengambil keputusan berdasarkan data dan logika.", axis: "A" },
+        { id: 5, text: "Saya merasa energik ketika berada di sekitar banyak orang.", axis: "S" },
+        { id: 6, text: "Saya nyaman mengikuti rutinitas sehari-hari.", axis: "P" },
+        { id: 7, text: "Ketika dihadapkan pada masalah, saya mencari solusi yang out-of-the-box.", axis: "C" },
+        { id: 8, text: "Saya suka menganalisis detail sebelum menarik kesimpulan.", axis: "A" },
+        { id: 9, text: "Saya cepat beradaptasi dengan situasi sosial yang berubah.", axis: "S" },
+        { id: 10, text: "Saya cenderung memikirkan langkah-langkah praktis terlebih dahulu.", axis: "P" }
+      ];
+
+      const TYPE_INFO = {
+        S: {
+          key: "Sosial / Ekstrovert",
+          desc: "Cenderung memperoleh energi dari interaksi sosial, ekspresif, komunikatif, dan responsif.",
+          traits: ["Suka berinteraksi", "Mudah akrab", "Nyaman berbicara", "Responsif"],
+          tips: ["Bangun jaringan", "Gunakan kalender sosial", "Cari teamwork"]
+        },
+        P: {
+          key: "Praktis / Metodis",
+          desc: "Berorientasi struktur, keteraturan, dan keputusan realistis.",
+          traits: ["Disiplin", "Terencana", "Rutinitas jelas", "Sistematis"],
+          tips: ["Kelola proyek", "Tetap fleksibel", "Gunakan bullet journal"]
+        },
+        C: {
+          key: "Kreatif / Intuitif",
+          desc: "Imajinatif, ide baru, pola abstrak, eksplorasi konsep.",
+          traits: ["Out-of-the-box", "Eksperimen", "Lihat pola", "Suka seni"],
+          tips: ["Eksplorasi bebas", "Kolaborasi ide", "Gunakan moodboard"]
+        },
+        A: {
+          key: "Analitis / Logis",
+          desc: "Mengutamakan data, bukti, dan berpikir objektif.",
+          traits: ["Detail", "Suka data", "Terstruktur", "Rasional"],
+          tips: ["Strategi analisis", "Sederhanakan komunikasi", "Gunakan root-cause analysis"]
+        }
+      };
+
+      const [answers, setAnswers] = React.useState({});
+      const [current, setCurrent] = React.useState(0);
+      const [showResults, setShowResults] = React.useState(false);
+      const [scores, setScores] = React.useState({ S: 0, P: 0, C: 0, A: 0 });
+
+      React.useEffect(() => {
+        const s = { S: 0, P: 0, C: 0, A: 0 };
+        for (const q of QUESTIONS) {
+          const val = parseInt(answers[q.id] || 0);
+          if (!isNaN(val)) s[q.axis] += val;
+        }
+        setScores(s);
+      }, [answers]);
+
+      function handleAnswer(qid, value) {
+        setAnswers(prev => ({ ...prev, [qid]: value }));
+      }
+
+      function submit() {
+        for (const q of QUESTIONS) if (!answers[q.id]) return alert("Mohon jawab semua pertanyaan.");
+        setShowResults(true);
+      }
+
+      function topTypes() {
+        return Object.entries(scores)
+          .map(([k, v]) => ({ k, v }))
+          .sort((a, b) => b.v - a.v);
+      }
+
+      const progress = Math.round((Object.keys(answers).length / QUESTIONS.length) * 100) || 0;
+
+      return (
+        <div className="min-h-screen p-6 flex items-center justify-center">
+          <div className="w-full max-w-3xl bg-white rounded-2xl shadow-lg p-6">
+
+            {!showResults ? (
+              <div>
+                <h1 className="text-xl font-bold mb-4">Tes Kepribadian Spesifik</h1>
+                <p className="text-sm mb-4">Progress: {progress}%</p>
+
+                <div className="p-4 border rounded-lg">
+                  <h2 className="font-semibold">Pertanyaan {current + 1}</h2>
+                  <p className="mt-2 text-slate-700">{QUESTIONS[current].text}</p>
+
+                  <div className="mt-4 grid grid-cols-5 gap-2">
+                    {[1,2,3,4,5].map(v => (
+                      <label key={v} className={`p-2 border rounded-lg text-center cursor-pointer ${answers[QUESTIONS[current].id] == v ? 'bg-indigo-50 border-indigo-300' : 'bg-white'}`}>
+                        <input type="radio" className="hidden" onChange={() => handleAnswer(QUESTIONS[current].id, v)} />
+                        <div className="text-sm font-medium">{v}</div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex justify-between">
+                  <button onClick={() => current > 0 && setCurrent(current - 1)} className="px-4 py-2 rounded-lg border">Sebelumnya</button>
+                  {current < QUESTIONS.length - 1 ? (
+                    <button onClick={() => setCurrent(current + 1)} className="px-4 py-2 rounded-lg bg-indigo-500 text-white">Berikutnya</button>
+                  ) : (
+                    <button onClick={submit} className="px-4 py-2 rounded-lg bg-green-500 text-white">Lihat Hasil</button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Hasil Tes Kepribadian</h2>
+
+                {topTypes().map((t, i) => (
+                  <div key={t.k} className={`p-4 mb-3 rounded-lg ${i === 0 ? 'bg-indigo-50' : 'bg-slate-50'}`}>
+                    <h3 className="font-bold">{TYPE_INFO[t.k].key}</h3>
+                    <p className="text-sm text-slate-600">{TYPE_INFO[t.k].desc}</p>
+
+                    <strong className="block mt-2">Karakteristik:</strong>
+                    <ul className="list-disc pl-5 text-sm mt-1">
+                      {TYPE_INFO[t.k].traits.map((tr, idx) => <li key={idx}>{tr}</li>)}
+                    </ul>
+
+                    <strong className="block mt-2">Saran Pengembangan:</strong>
+                    <ul className="list-disc pl-5 text-sm mt-1">
+                      {TYPE_INFO[t.k].tips.map((tip, idx) => <li key={idx}>{tip}</li>)}
+                    </ul>
+
+                    <div className="mt-2 text-sm font-mono">Skor: {t.v}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<PersonalityTest />);
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tes Kepribadian</title>
+
+  <!-- React CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center p-4">
+  <div id="root" class="w-full max-w-3xl"></div>
+
+  <script type="text/babel">
+    function PersonalityTest() {
+      const QUESTIONS = [
+        { id: 1, text: "Saya menikmati bertemu orang baru dan ngobrol panjang.", axis: "S" },
+        { id: 2, text: "Saya biasanya membuat rencana sebelum bertindak.", axis: "P" },
+        { id: 3, text: "Saya suka bekerja pada ide-ide kreatif atau seni.", axis: "C" },
+        { id: 4, text: "Saya mengambil keputusan berdasarkan data dan logika.", axis: "A" },
+        { id: 5, text: "Saya merasa energik ketika berada di sekitar banyak orang.", axis: "S" },
+        { id: 6, text: "Saya nyaman mengikuti rutinitas sehari-hari.", axis: "P" },
+        { id: 7, text: "Ketika dihadapkan pada masalah, saya mencari solusi yang out-of-the-box.", axis: "C" },
+        { id: 8, text: "Saya suka menganalisis detail sebelum menarik kesimpulan.", axis: "A" },
+        { id: 9, text: "Saya cepat beradaptasi dengan situasi sosial yang berubah.", axis: "S" },
+        { id: 10, text: "Saya cenderung memikirkan langkah-langkah praktis terlebih dahulu.", axis: "P" }
+      ];
+
+      const TYPE_INFO = {
+        S: { key: "Sosial / Ekstrovert", desc: "Cenderung memperoleh energi dari interaksi sosial, ekspresif, komunikatif, dan responsif secara emosional.", traits: ["Suka berinteraksi", "Mudah akrab", "Nyaman berbicara di depan orang", "Responsif terhadap lingkungan"], tips: ["Manfaatkan kemampuan komunikasi untuk membangun jaringan", "Gunakan kalender sosial agar energi tidak cepat habis", "Cari pekerjaan yang memberi ruang teamwork"] },
+        P: { key: "Praktis / Metodis", desc: "Berorientasi pada struktur, menyukai keteraturan, proses bertahap, dan keputusan yang realistis.", traits: ["Disiplin", "Terencana", "Memiliki rutinitas jelas", "Berpikir sistematis"], tips: ["Gunakan skill perencanaan untuk mengelola proyek", "Tetap fleksibel saat kondisi berubah", "Coba teknik produktivitas seperti bullet journaling"] },
+        C: { key: "Kreatif / Intuitif", desc: "Berpikir imajinatif, tertarik pada ide baru, pola abstrak, dan eksplorasi konsep.", traits: ["Berpikir out-of-the-box", "Eksperimen ide", "Melihat pola tersembunyi", "Suka seni atau desain"], tips: ["Sediakan waktu khusus untuk eksplorasi bebas", "Kolaborasikan ide agar lebih mudah dieksekusi", "Gunakan moodboard atau journaling"] },
+        A: { key: "Analitis / Logis", desc: "Mengutamakan data, bukti, detil, dan proses berpikir objektif.", traits: ["Detail-oriented", "Suka data", "Berpikir terstruktur", "Rasional"], tips: ["Gunakan kemampuan analisis untuk strategi", "Latih komunikasi sederhana", "Gunakan teknik problem-solving seperti root-cause analysis"] }
+      };
+
+      const [answers, setAnswers] = React.useState({});
+      const [current, setCurrent] = React.useState(0);
+      const [showResults, setShowResults] = React.useState(false);
+      const [scores, setScores] = React.useState({ S: 0, P: 0, C: 0, A: 0 });
+
+      React.useEffect(() => {
+        const s = { S: 0, P: 0, C: 0, A: 0 };
+        for (const q of QUESTIONS) {
+          const val = parseInt(answers[q.id] || 0, 10);
+          if (!Number.isNaN(val)) s[q.axis] += val;
+        }
+        setScores(s);
+      }, [answers]);
+
+      function handleAnswer(qid, value) {
+        setAnswers(prev => ({ ...prev, [qid]: value }));
+      }
+
+      function next() {
+        if (current < QUESTIONS.length - 1) setCurrent(current + 1);
+      }
+      function prev() {
+        if (current > 0) setCurrent(current - 1);
+      }
+
+      function submit() {
+        for (const q of QUESTIONS) {
+          if (!answers[q.id]) {
+            alert("Mohon jawab semua pertanyaan.");
+            return;
+          }
+        }
+        setShowResults(true);
+      }
+
+      function topTypes() {
+        const arr = Object.entries(scores).map(([k, v]) => ({ k, v }));
+        arr.sort((a, b) => b.v - a.v);
+        return arr;
+      }
+
+      const progress = Math.round((Object.keys(answers).length / QUESTIONS.length) * 100) || 0;
+
+      return (
+        <div className="bg-white rounded-2xl shadow-lg p-6">
+          {!showResults ? (
+            <div>
+              <h1 className="text-xl font-bold mb-4">Tes Kepribadian Spesifik</h1>
+              <p className="text-sm mb-4">Progress: {progress}%</p>
+
+              <div className="p-4 border rounded-lg">
+                <h2 className="font-semibold">Pertanyaan {current + 1}</h2>
+                <p className="mt-2 text-slate-700">{QUESTIONS[current].text}</p>
+
+                <div className="mt-4 grid grid-cols-5 gap-2">
+                  {[1, 2, 3, 4, 5].map(v => (
+                    <label key={v} className={`p-2 border rounded-lg text-center cursor-pointer ${answers[QUESTIONS[current].id] == v ? 'bg-indigo-50 border-indigo-300' : 'bg-white'}`}>
+                      <input type="radio" value={v} className="hidden" onChange={() => handleAnswer(QUESTIONS[current].id, v)} />
+                      <div className="text-sm font-medium">{v}</div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-between">
+                <button onClick={prev} disabled={current === 0} className="px-4 py-2 rounded-lg border">Sebelumnya</button>
+                {current < QUESTIONS.length - 1 ? (
+                  <button onClick={next} className="px-4 py-2 rounded-lg bg-indigo-500 text-white">Berikutnya</button>
+                ) : (
+                  <button onClick={submit} className="px-4 py-2 rounded-lg bg-green-500 text-white">Lihat Hasil</button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div>
+              <h2 className="text-xl font-bold mb-4">Hasil Tes Kepribadian</h2>
+              {topTypes().map((t, i) => (
+                <div key={t.k} className={`p-4 mb-3 rounded-lg ${i === 0 ? 'bg-indigo-50' : 'bg-slate-50'}`}>
+                  <h3 className="font-bold">{TYPE_INFO[t.k].key}</h3>
+                  <p className="text-sm text-slate-600">{TYPE_INFO[t.k].desc}</p>
+
+                  <div className="mt-2">
+                    <strong>Karakteristik:</strong>
+                    <ul className="list-disc pl-5 text-sm mt-1">
+                      {TYPE_INFO[t.k].traits.map((tr, idx) => <li key={idx}>{tr}</li>)}
+                    </ul>
+                  </div>
+
+                  <div className="mt-2">
+                    <strong>Saran Pengembangan:</strong>
